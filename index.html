@@ -1,14 +1,78 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello World</title>
-  <link href='/style.css' rel='stylesheet'>
+  <title>형태소 카운터</title>
+  <link href="/style.css" rel="stylesheet">
 </head>
 <body>
-  <h1>Hello, world!</h1>
-  <button onclick="console.log('hello');">Press me</button>
-  <script defer type="text/javascript" src="/main.js"></script>
+  <main class="app">
+    <section class="editor-panel" aria-labelledby="app-title">
+      <div class="title-row">
+        <div>
+          <p class="eyebrow">Korean Morpheme Counter</p>
+          <h1 id="app-title">형태소 카운터</h1>
+        </div>
+        <button id="clearButton" class="icon-button" type="button" title="초기화" aria-label="초기화">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <label class="input-label" for="sourceText">분석할 글</label>
+      <textarea
+        id="sourceText"
+        spellcheck="false"
+        placeholder="여기에 글을 붙여넣으면 오른쪽에서 형태소별 갯수를 바로 확인할 수 있습니다."
+      ></textarea>
+
+      <div class="stats" aria-label="분석 요약">
+        <div>
+          <strong id="totalCount">0</strong>
+          <span>전체 형태소</span>
+        </div>
+        <div>
+          <strong id="uniqueCount">0</strong>
+          <span>고유 형태소</span>
+        </div>
+        <div>
+          <strong id="wordCount">0</strong>
+          <span>어절</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="result-panel" aria-labelledby="result-title">
+      <div class="result-header">
+        <div>
+          <p class="eyebrow">Count</p>
+          <h2 id="result-title">형태소별 갯수</h2>
+        </div>
+        <select id="sortSelect" aria-label="정렬 방식">
+          <option value="count">많은 순</option>
+          <option value="name">가나다순</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">형태소</th>
+              <th scope="col">품사 추정</th>
+              <th scope="col" class="count-col">갯수</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody">
+            <tr class="empty-row">
+              <td colspan="3">분석할 글을 입력하세요.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </aside>
+  </main>
+
+  <script defer src="/main.js"></script>
 </body>
 </html>
