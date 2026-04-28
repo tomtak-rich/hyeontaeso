@@ -17,6 +17,8 @@ const particles = [
 ].sort((a, b) => b.length - a.length);
 
 const endings = [
+  "이었습니다", "였습니다", "했습니다", "됩니다", "합니다", "입니다",
+  "있습니다", "없습니다",
   "습니다", "습니까", "었어요", "았어요", "였어요", "이에요", "예요",
   "네요", "어요", "아요", "여요", "거나", "지만", "면서", "도록",
   "려고", "으면", "다면", "는데", "은데", "ㄴ데", "고요", "군요",
@@ -26,12 +28,10 @@ const endings = [
 const punctuation = new Set([".", ",", "!", "?", ":", ";", "(", ")", "[", "]", "{", "}", "\"", "'", "“", "”", "‘", "’"]);
 
 function classify(token) {
-  if (particles.includes(token)) return "조사";
-  if (endings.includes(token)) return "어미";
   if (/^[0-9]+([.,][0-9]+)*$/.test(token)) return "숫자";
   if (/^[a-z]+$/i.test(token)) return "영문";
   if (punctuation.has(token)) return "문장부호";
-  return "어근/단어";
+  return "단어";
 }
 
 function splitKoreanToken(token) {
@@ -41,27 +41,27 @@ function splitKoreanToken(token) {
   while (current.length > 1) {
     const particle = particles.find((item) => current.endsWith(item) && current.length > item.length);
     if (!particle) break;
-    parts.unshift(particle);
     current = current.slice(0, -particle.length);
   }
 
   while (current.length > 1) {
     const ending = endings.find((item) => current.endsWith(item) && current.length > item.length);
     if (!ending) break;
-    parts.unshift(ending);
     current = current.slice(0, -ending.length);
   }
 
-  if (current) parts.unshift(current);
+  if (current && !particles.includes(current) && !endings.includes(current)) parts.unshift(current);
   return parts;
 }
 
 function analyze(text) {
   const rawTokens = text.match(/[가-힣]+|[a-zA-Z]+|[0-9]+(?:[.,][0-9]+)*|[^\s가-힣a-zA-Z0-9]/g) ?? [];
-  const morphemes = rawTokens.flatMap((token) => {
-    if (/^[가-힣]+$/.test(token)) return splitKoreanToken(token);
-    return [token];
-  });
+  const morphemes = rawTokens
+    .flatMap((token) => {
+      if (/^[가-힣]+$/.test(token)) return splitKoreanToken(token);
+      return [token];
+    })
+    .filter((token) => token && !punctuation.has(token));
 
   const counts = new Map();
   morphemes.forEach((token) => {
